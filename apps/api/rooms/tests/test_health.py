@@ -9,7 +9,7 @@ def test_root_health_check_returns_200():
     assert res.status_code == 200
     data = res.json()
     assert data["status"] == "healthy"
-    assert data["service"] == "codesync-api"
+    assert data["service"] == "devspace-api"
     assert data["checks"]["database"] == "ok"
     assert data["checks"]["redis"] == "ok"
     assert "timestamp" in data

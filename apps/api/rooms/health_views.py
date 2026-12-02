@@ -51,7 +51,7 @@ class HealthCheckView(APIView):
 
         payload = {
             "status": "healthy" if all_healthy else "unhealthy",
-            "service": "codesync-api",
+            "service": "devspace-api",
             "checks": checks,
             "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat(),
         }

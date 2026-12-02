@@ -1,5 +1,5 @@
 """
-CodeSync AI Error Explanation Service
+DevSpace AI Error Explanation Service
 Analyzes failed run code and stderr/stdout to provide root cause analysis and fixes.
 Supports Gemini/OpenAI API when keys are configured, with built-in heuristic analysis fallback.
 """
@@ -29,7 +29,7 @@ def analyze_run_error(code: str, output: str, language: str, exit_code: Optional
 def call_gemini_api(code: str, output: str, language: str, api_key: str) -> Dict[str, Any]:
     """Calls Gemini API for intelligent error explanation."""
     url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key={api_key}"
-    prompt = f"""You are an expert programming tutor in CodeSync. Analyze this failed {language} code execution.
+    prompt = f"""You are an expert programming tutor in DevSpace. Analyze this failed {language} code execution.
 
 CODE:
 ```{language}

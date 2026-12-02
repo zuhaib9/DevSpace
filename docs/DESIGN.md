@@ -1,6 +1,6 @@
-# CodeSync: Architecture & Design Decisions
+# DevSpace: Architecture & Design Decisions
 
-This document outlines the core technical decisions, trade-offs, and design rationale behind CodeSync. Every decision here is designed to be defensible in systems design and engineering interviews.
+This document outlines the core technical decisions, trade-offs, and design rationale behind DevSpace. Every decision here is designed to be defensible in systems design and engineering interviews.
 
 ---
 
@@ -9,7 +9,7 @@ This document outlines the core technical decisions, trade-offs, and design rati
 ### Context & Alternatives Considered
 When building real-time collaborative text editors, there are two primary paradigms:
 1. **Operational Transformation (OT)** (used by Google Docs, Etherpad).
-2. **Conflict-Free Replicated Data Types (CRDTs)** (used by Figma, Apple Notes, Zed, CodeSync).
+2. **Conflict-Free Replicated Data Types (CRDTs)** (used by Figma, Apple Notes, Zed, DevSpace).
 
 ### Why CRDT (Specifically Yjs) was Chosen
 - **Decentralized Convergence (Strong Eventual Consistency)**: OT relies strictly on a central server to establish a canonical total ordering of operations and transform concurrent operations against each other. If the central coordinator fails or drops connections, client states diverge easily. In contrast, Yjs documents are mathematically guaranteed to converge to the exact same state regardless of the order or delay in which updates arrive (`Y.applyUpdate(doc, update)`), without needing a complex central transform server.
@@ -147,7 +147,7 @@ To scale beyond a single Node.js process without partitioning rooms across speci
 
 ### 8.1 Zero-Rebind Monaco Theme Synchronization
 - Changing editor themes dynamically in Monaco can cause costly re-renders or destroy active CRDT editor bindings if implemented naively.
-- CodeSync implements a React `ThemeContext` providing `dark` and `light` themes persisted in `localStorage`.
+- DevSpace implements a React `ThemeContext` providing `dark` and `light` themes persisted in `localStorage`.
 - The Monaco editor instance updates its theme dynamically by switching the `theme` prop (`vs-dark` vs `vs`) while keeping the existing Monaco `editor` instance and `MonacoBinding` attached to the underlying `Y.Text` CRDT intact. This eliminates typing flicker and prevents document reload cycles.
 
 ### 8.2 AI Error Diagnosis with Deterministic Heuristic Fallbacks
@@ -160,5 +160,5 @@ To scale beyond a single Node.js process without partitioning rooms across speci
 
 ### 8.3 Resilient Presence & Connection State Machine
 - Awareness states in CRDTs inherently retain local client state in-memory prior to establishing a remote WebSocket connection.
-- CodeSync's `PresenceBar` couples awareness count directly with the underlying `connectionStatus` state machine (`connected`, `connecting`, `disconnected`).
+- DevSpace's `PresenceBar` couples awareness count directly with the underlying `connectionStatus` state machine (`connected`, `connecting`, `disconnected`).
 - When disconnected or connecting, the UI dims the indicator, reports `Offline` / `Connecting...`, and hides active collaborator pills, preventing misleading "online" user counts when the collaboration backend is unreachable.

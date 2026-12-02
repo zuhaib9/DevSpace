@@ -1,12 +1,12 @@
-# CodeSync: Security Architecture & Threat Model
+# DevSpace: Security Architecture & Threat Model
 
-This document specifies the security controls, containment boundaries, threat vectors, and defense-in-depth protections implemented in CodeSync's sandboxed execution engine (**Phase 3**).
+This document specifies the security controls, containment boundaries, threat vectors, and defense-in-depth protections implemented in DevSpace's sandboxed execution engine (**Phase 3**).
 
 ---
 
 ## 1. Threat Model & Risk Analysis
 
-CodeSync allows untrusted users to write and execute arbitrary code in Python, JavaScript, and C++. Untrusted code execution introduces critical vulnerabilities if not isolated properly:
+DevSpace allows untrusted users to write and execute arbitrary code in Python, JavaScript, and C++. Untrusted code execution introduces critical vulnerabilities if not isolated properly:
 
 | Threat Vector | Potential Impact | Containment Mitigation |
 |---|---|---|
@@ -81,7 +81,7 @@ Automated tests continuously verify the threat model against active exploits:
 
 ## 5. Future Hardening Paths (Phase 4 / Production)
 
-For multi-tenant cloud scale, CodeSync can incorporate additional isolation layers:
+For multi-tenant cloud scale, DevSpace can incorporate additional isolation layers:
 - **gVisor (`runsc`)**: User-space kernel interception layer replacing default runc runtime for container syscall virtualization.
 - **AWS Firecracker MicroVMs**: Minimal KVM-based microVMs per execution providing hardware-level virtualization with sub-100ms startup.
 - **WebAssembly (Wasm / Wasmtime)**: Sandboxed browser-compatible execution for interpreted languages.

@@ -1,4 +1,4 @@
-# CodeSync: agent rules
+# DevSpace: agent rules
 
 Real-time collaborative code editor with sandboxed code execution. This is a
 resume project for full stack / SDE roles, so correctness, security and clear
@@ -36,7 +36,7 @@ in an interview.
 - Validate every endpoint input and every WebSocket message, with size limits.
 
 ## Git workflow (applies to every phase)
-Repository: <https://github.com/zuhaib9/codesync.git>
+Repository: <https://github.com/zuhaib9/DevSpace.git>
 
 - At the start, check whether the repo is cloned and the remote is set. If not, run
   `git remote add origin <repo url>`. Use the `main` branch.

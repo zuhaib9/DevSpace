@@ -1,1 +1,1 @@
-"""CodeSync Sandboxed Runner Worker"""
+"""DevSpace Sandboxed Runner Worker"""

@@ -1,6 +1,6 @@
-# CodeSync Performance Benchmarks & Measurements
+# DevSpace Performance Benchmarks & Measurements
 
-This document records the empirical performance benchmarks and latency measurements for the CodeSync system under concurrent load. All metrics were directly measured using the automated benchmarking suite located in `benchmarks/`.
+This document records the empirical performance benchmarks and latency measurements for the DevSpace system under concurrent load. All metrics were directly measured using the automated benchmarking suite located in `benchmarks/`.
 
 ---
 

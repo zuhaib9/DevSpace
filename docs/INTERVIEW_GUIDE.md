@@ -1,4 +1,4 @@
-# CodeSync: Verification Audit, Resume Bullets & Interview Guide
+# DevSpace: Verification Audit, Resume Bullets & Interview Guide
 
 This document provides the complete end-of-project deliverable requested in `docs/PROJECT_BRIEF.md`:
 1. **Definition of Done item-by-item verification audit**.
@@ -39,7 +39,7 @@ These bullets are engineered for Senior / Full-Stack / Distributed Systems / SDE
 **Defensible Answer**:
 > "Operational Transformation (used historically by Google Docs and Etherpad) fundamentally requires a central transform coordinator to establish a global operation order. If concurrent edits arrive out-of-order, the central server must rebase and transform operations against an operation log matrix. If the connection drops or network partitions occur, client states easily diverge and state rebasing becomes computationally expensive.
 >
-> In CodeSync, I chose Yjs (a state-based and operation-based hybrid CRDT). Yjs mathematically guarantees strong eventual consistency: as long as all clients receive the same set of updates—regardless of arrival order or routing path across cluster nodes—the documents converge to the exact same state without a central transformation coordinator. Yjs avoids the historical memory pitfall of CRDTs (tombstones for every character) by grouping sequential character insertions into run-length-encoded item chunks linked in a doubly-linked list. This gives sub-millisecond local typing performance (~1–2 bytes overhead per character) and makes network partition recovery trivial: clients simply exchange state vectors (`Y.encodeStateAsUpdate(doc, stateVector)`) to sync diffs."
+> In DevSpace, I chose Yjs (a state-based and operation-based hybrid CRDT). Yjs mathematically guarantees strong eventual consistency: as long as all clients receive the same set of updates—regardless of arrival order or routing path across cluster nodes—the documents converge to the exact same state without a central transformation coordinator. Yjs avoids the historical memory pitfall of CRDTs (tombstones for every character) by grouping sequential character insertions into run-length-encoded item chunks linked in a doubly-linked list. This gives sub-millisecond local typing performance (~1–2 bytes overhead per character) and makes network partition recovery trivial: clients simply exchange state vectors (`Y.encodeStateAsUpdate(doc, stateVector)`) to sync diffs."
 
 ---
 

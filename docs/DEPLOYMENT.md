@@ -1,15 +1,18 @@
-# CodeSync Deployment Guide: Vercel + Microsoft Azure
+# DevSpace Deployment Guide (Planned Architecture)
 
-This guide documents the production deployment of CodeSync using a hybrid architecture:
-- **Frontend (`apps/web`)**: Hosted on **Vercel** with automatic Vite detection and edge reverse-proxying.
-- **Backend Infrastructure**: Hosted on an **Azure Linux VM (Standard_B2s)** via Docker Compose.
-- **Database**: **Azure Database for PostgreSQL Flexible Server (Standard_B1ms)** (Free for 12 months with Azure for Students).
+This guide describes the planned production deployment of DevSpace using a hybrid architecture. The steps below are deployment instructions, not confirmation that the application is currently deployed:
+- **Frontend (`apps/web`)**: Planned hosting on **Vercel** with Vite build support and edge reverse-proxying.
+- **Backend Infrastructure**: Planned hosting on an **Azure Linux VM (Standard_B2s)** via Docker Compose.
+- **Database**: Targeting **Azure Database for PostgreSQL Flexible Server (Standard_B1ms)**. Confirm current pricing and subscription eligibility before provisioning.
+
+> [!NOTE]
+> The Azure resource names (`codesync-rg`, `codesync-pg`, `codesync-vm`), PostgreSQL database/user (`codesync`), VM directory (`/opt/codesync`), and sandbox image names (`codesync-sandbox-*`) below reflect the existing infrastructure configuration and are preserved pending a separate deployment and infrastructure audit.
 
 ---
 
 ## 1. Architecture Overview
  
-- **Frontend**: Vercel serves the React SPA and proxies `/api/*` requests to the Azure VM via `apps/web/vercel.json`.
+- **Frontend (planned)**: Vercel will serve the React SPA and proxy `/api/*` requests to the Azure VM via `apps/web/vercel.json`.
 - **Backend Stack**:
   - `api`: Django 5.1 + Gunicorn on port `8000`.
   - `realtime-1` & `realtime-2`: Two Hocuspocus WebSocket instances on port `1234` load-balanced via Nginx `ip_hash`.
@@ -105,7 +108,7 @@ newgrp docker
 
 ### 3.3 Clone Repository & Set Up Environment
 ```bash
-sudo git clone https://github.com/<YOUR_GITHUB_ORG>/codesync.git /opt/codesync
+sudo git clone https://github.com/zuhaib9/DevSpace.git /opt/codesync
 sudo chown -R azureuser:azureuser /opt/codesync
 cd /opt/codesync
 
@@ -140,8 +143,8 @@ docker compose exec api python manage.py createsuperuser
 
 ## 4. Deploy Frontend on Vercel
 
-1. Log into [Vercel](https://vercel.com) and click **Add New... ➔ Project**.
-2. Select your `codesync` GitHub repository.
+1. Sign in to Vercel and create a new project.
+2. Select the `zuhaib9/DevSpace` GitHub repository.
 3. In **Project Settings**:
    - **Root Directory**: `apps/web`
    - **Framework Preset**: `Vite`
@@ -158,16 +161,16 @@ docker compose exec api python manage.py createsuperuser
 
 ---
 
-## 5. Ongoing Updates & Future CI/CD
+## 5. Post-Deployment Updates & Future CI/CD
 
-### 5.1 Manual Updates (Current)
-Whenever you push updates to GitHub, pull the latest code on your Azure VM:
+### 5.1 Manual Updates (After Deployment)
+After the backend is deployed, pull updates on your Azure VM when you publish a new release:
 ```bash
 cd /opt/codesync
 git pull origin main
 docker compose -f docker-compose.yml -f docker-compose.prod.yml --profile prod up -d --build
 ```
-Vercel will automatically rebuild and deploy the frontend whenever you push to `main`.
+After the Vercel project is connected to the repository and automatic deployments are configured, pushes to the configured production branch will trigger frontend deployments.
 
 ### 5.2 Future Automated CI/CD (After App Goes Live)
 Once your live deployment is verified and running stably, you can automate VM deployments by adding this job to `.github/workflows/ci.yml`:

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-CodeSync Preflight Diagnostic Tool (make doctor)
+DevSpace Preflight Diagnostic Tool (make doctor)
 Validates system prerequisites, Docker daemon status, required ports, and configuration.
 """
 
@@ -109,7 +109,7 @@ def check_env_file() -> tuple[bool, str]:
 
 
 def main():
-    print(f"\n{BOLD}{BLUE}=== CodeSync Preflight System Doctor ==={RESET}\n")
+    print(f"\n{BOLD}{BLUE}=== DevSpace Preflight System Doctor ==={RESET}\n")
 
     checks = []
     failures = []
@@ -192,7 +192,7 @@ def main():
 
     print(f"\n{BOLD}=== Doctor Summary ==={RESET}")
     if not failures and not warnings:
-        print(f"{GREEN}{BOLD}✓ All preflight checks passed! System is ready to run CodeSync.{RESET}\n")
+        print(f"{GREEN}{BOLD}✓ All preflight checks passed! System is ready to run DevSpace.{RESET}\n")
         print("To start the stack, run:\n  make dev\n")
         return 0
 

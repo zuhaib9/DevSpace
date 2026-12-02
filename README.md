@@ -1,30 +1,20 @@
-# CodeSync
+# DevSpace
 
 A real-time collaborative code editor with conflict-free Yjs CRDT synchronization and secure sandboxed execution of untrusted code inside isolated, resource-constrained container environments.
 
-[![CI](https://github.com/zuhaib9/codesync/actions/workflows/ci.yml/badge.svg)](https://github.com/zuhaib9/codesync/actions/workflows/ci.yml)
+[![CI](https://github.com/zuhaib9/DevSpace/actions/workflows/ci.yml/badge.svg)](https://github.com/zuhaib9/DevSpace/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.5-3178C6?logo=typescript&logoColor=white)
 ![React](https://img.shields.io/badge/React-18.3-61DAFB?logo=react&logoColor=black)
 ![Django](https://img.shields.io/badge/Django-5.1-092E20?logo=django&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-Sandboxed-2496ED?logo=docker&logoColor=white)
-![Status](https://img.shields.io/badge/Status-Local%20Development-blue)
 ![License](https://img.shields.io/badge/License-MIT-green)
 
-[Architecture](docs/DESIGN.md) · [Security](docs/SECURITY.md) · [Benchmarks](docs/BENCHMARKS.md) · [Deployment Guide](docs/DEPLOYMENT.md)
-
+Live Demo: Deployment pending · [Architecture](docs/DESIGN.md) · [Security](docs/SECURITY.md) · [Benchmarks](docs/BENCHMARKS.md) · [Deployment](docs/DEPLOYMENT.md)
 ---
 
 ## Overview
-
-![CodeSync Collaborative Editor & Sandboxed Execution](docs/assets/demo.gif)
-
-*Two browser sessions editing Python code with live remote cursors, followed by sandboxed execution streaming stdout/stderr back into the terminal drawer.*
-
-> [!NOTE]
-> **Project Status**: Currently in active local development (not yet deployed to production).
-> To run and test the application locally, follow the [Quick Start](#quick-start) guide below.
-
+> **Live Demo**: Deployment pending (DevSpace live URL not yet published).
 ---
 
 ## Why This Project Is Interesting
@@ -140,16 +130,17 @@ flowchart TD
 | **Sandbox Runner** | Celery | 5.4 | Distributed asynchronous task queue for execution orchestration. |
 | | Docker Engine SDK | Python `docker` | Programmatic container lifecycle management with strict Linux cgroups containment. |
 | | Alpine Linux | 3.20 | Minimal attack surface and sub-100MB base images for Python, JS, and C++. |
-| **Infrastructure** | Docker Compose | Local Stack | Multi-service local orchestration (Postgres, Redis, API, Realtime cluster, Runner). |
-| | Nginx | 1.24 | Edge reverse proxy, `ip_hash` WebSocket sticky routing, and API routing. |
+| **Infrastructure** | Docker Compose | Local Stack | Multi-service local orchestration for PostgreSQL, Redis, API, realtime services, and runner. |
+| | Nginx | 1.24 | Edge SSL termination, `ip_hash` WebSocket sticky routing, and API reverse proxying. |
 | | Redis | 7.2 | Celery task broker, execution lock mutex, and realtime pub/sub message bus. |
-| | Cloud VM / Vercel | Target Deploy | Prepared hybrid topology for cloud Linux VM compute and edge static CDN hosting. |
+| | Vercel (planned) | Edge Network | Planned global CDN hosting for the static frontend SPA with production API rewrites. |
+| | Azure VM (planned) | Ubuntu 22.04 LTS | Planned cloud compute target for Nginx, API, Hocuspocus cluster, and runner worker. |
 
 ---
 
 ## Security Model
 
-Untrusted code execution introduces severe host risk if uncontained. CodeSync executes user-submitted code in ephemeral Alpine Linux containers created dynamically by the Celery runner with defense-in-depth isolation controls:
+Untrusted code execution introduces severe host risk if uncontained. DevSpace executes user-submitted code in ephemeral Alpine Linux containers created dynamically by the Celery runner with defense-in-depth isolation controls:
 
 ### Sandbox Isolation Controls
 
@@ -192,7 +183,7 @@ For enterprise multi-tenant cloud scale, the recommended hardening path is user-
 
 ## Performance & Benchmarks
 
-CodeSync's realtime synchronization and API throughput were empirically measured under concurrent load using the automated benchmark suite in `benchmarks/`.
+DevSpace's realtime synchronization and API throughput were empirically measured under concurrent load using the automated benchmark suite in `benchmarks/`.
 
 **Test Setup**: 2 Hocuspocus instances clustered over Redis 7, 5 active rooms, 20 concurrent editors (4 editors/room), 50 cross-instance sync operations.
 
@@ -216,19 +207,19 @@ CodeSync's realtime synchronization and API throughput were empirically measured
 
 ## Engineering Highlights
 
-Detailed rationale behind the core technical decisions in CodeSync (drawn from [docs/DESIGN.md](docs/DESIGN.md)):
+Detailed rationale behind the core technical decisions in DevSpace (drawn from [docs/DESIGN.md](docs/DESIGN.md)):
 
 ### 1. CRDTs (Yjs) over Operational Transformation (OT)
-OT architectures (e.g. Google Docs) rely on a central coordinator to establish a total ordering of operations and transform incoming concurrent mutations against in-flight buffers. If the coordinator drops packets or partitions, client state diverges. CodeSync adopts Yjs CRDTs because state vectors guarantee mathematical convergence on all peers regardless of network arrival order (`Y.applyUpdate`). Furthermore, Yjs merges sequential character insertions into run-length-encoded item structs, achieving near-string memory overhead (~1-2 bytes per char) and sub-millisecond local updates.
+OT architectures (e.g. Google Docs) rely on a central coordinator to establish a total ordering of operations and transform incoming concurrent mutations against in-flight buffers. If the coordinator drops packets or partitions, client state diverges. DevSpace adopts Yjs CRDTs because state vectors guarantee mathematical convergence on all peers regardless of network arrival order (`Y.applyUpdate`). Furthermore, Yjs merges sequential character insertions into run-length-encoded item structs, achieving near-string memory overhead (~1-2 bytes per char) and sub-millisecond local updates.
 
 ### 2. Dedicated Node.js Realtime Service vs Django Channels
 Collaborative typing produces a high frequency of tiny WebSocket frames (keystrokes and cursor coordinates up to 60 Hz). Node.js's asynchronous non-blocking event loop handles thousands of concurrent binary WebSocket connections with minimal per-socket memory (~10–20 KB) and native `ArrayBuffer` performance. Keeping the realtime tier completely stateless and separated from Django ensures that database queries, migrations, or heavy API transactions never block the editor's typing loop.
 
 ### 3. Horizontal Clustering via Redis Pub/Sub Backplane
-Rather than pinning rooms to specific server processes or relying on complex distributed consensus, CodeSync uses `@hocuspocus/extension-redis` to link independent Hocuspocus nodes. When an update is applied on Node A, it is published to `codesync:yjs:<roomSlug>` over Redis; Node B receives the message and immediately propagates it to its local clients. This architecture demonstrated a median cross-instance propagation latency of 29.03 ms across independent nodes in load testing.
+Rather than pinning rooms to specific server processes or relying on complex distributed consensus, DevSpace uses `@hocuspocus/extension-redis` to link independent Hocuspocus nodes. When an update is applied on Node A, it is published to `codesync:yjs:<roomSlug>` over Redis; Node B receives the message and immediately propagates it to its local clients. This architecture demonstrated a median cross-instance propagation latency of 29.03 ms across independent nodes in load testing.
 
 ### 4. Defense-in-Depth Server-Side Viewer Protection
-Client-side UI disabling (`readOnly: true` in Monaco) is cosmetic and easily bypassed by an attacker transmitting raw Yjs WebSocket update frames. CodeSync enforces viewer protection at two server-side layers: first during the connection handshake (`readOnly = true` attached to socket context), and second via binary message inspection (`beforeHandleMessage`) that discards incoming Yjs sync/update frames from viewers before they can touch the server's in-memory `Y.Doc`.
+Client-side UI disabling (`readOnly: true` in Monaco) is cosmetic and easily bypassed by an attacker transmitting raw Yjs WebSocket update frames. DevSpace enforces viewer protection at two server-side layers: first during the connection handshake (`readOnly = true` attached to socket context), and second via binary message inspection (`beforeHandleMessage`) that discards incoming Yjs sync/update frames from viewers before they can touch the server's in-memory `Y.Doc`.
 
 ### 5. Execution Concurrency Mutex and Sandbox Reaper
 To prevent resource exhaustion from concurrent execution requests within the same room, the Django API acquires a Redis distributed lock (`room:<slug>:running_lock`, 15-second TTL) before dispatching a run to Celery, rejecting overlapping requests with `409 Conflict`. In addition, an independent reaper daemon (`apps/runner/runner/reaper.py`) continuously queries the host Docker daemon for containers with the `codesync: sandbox` label older than 30 seconds, automatically destroying any orphaned containers caused by worker crashes.
@@ -237,9 +228,9 @@ To prevent resource exhaustion from concurrent execution requests within the sam
 
 ## Testing & CI
 
-CodeSync maintains a strict automated test suite verifying correctness, concurrency, and adversarial containment across every service layer.
+DevSpace maintains a strict automated test suite verifying correctness, concurrency, and adversarial containment across every service layer.
 
-### Automated Test Suite (51 Tests Total)
+### Automated Test Suite
 
 | Service Layer | Test Framework | Test Scope | Result |
 |---|---|---|---|
@@ -265,8 +256,8 @@ GitHub Actions runs on every push and pull request to `main` (`.github/workflows
 
 ### 1. Clone & Preflight Check
 ```bash
-git clone https://github.com/zuhaib9/codesync.git
-cd codesync
+git clone https://github.com/zuhaib9/DevSpace.git
+cd DevSpace
 
 # Run diagnostic tool to check Docker, tool versions, and port availability
 make doctor
@@ -339,29 +330,26 @@ pnpm --prefix apps/web build
 | **Docker Daemon Not Running** | The Docker service or Docker Desktop is stopped. | Start Docker Desktop (macOS/Windows) or run `sudo systemctl start docker` (Linux). Verify with `docker info`. |
 | **Permission Denied (`/var/run/docker.sock`)** | Current user lacks permissions to interact with the Docker daemon. | Add your user to the Docker group: `sudo usermod -aG docker $USER && newgrp docker`. On Windows WSL2, ensure Docker Desktop WSL integration is enabled. |
 | **Slow First Build** | The initial build downloads base Alpine images and compiles Node/Python packages. | Normal on initial clone (~2-3 minutes depending on network). Subsequent starts use Docker's cached layer images and take under 3 seconds. |
-| **pnpm Version Mismatch** | Using unpinned pnpm 10+ which restricts lifecycle scripts by default. | CodeSync Dockerfiles pin `pnpm@9.15.9`. For host development, install `npm install -g pnpm@9.15.9`. |
+| **pnpm Version Mismatch** | Using unpinned pnpm 10+ which restricts lifecycle scripts by default. | DevSpace Dockerfiles pin `pnpm@9.15.9`. For host development, install `npm install -g pnpm@9.15.9`. |
 
 ---
 
-## Deployment & Infrastructure (Target Architecture)
+## Deployment
 
-While currently running in **local development**, CodeSync includes complete production configurations for a hybrid cloud topology combining **Vercel** and a Linux Cloud VM (e.g. **Azure / AWS / DigitalOcean**):
+DevSpace's intended production deployment uses a hybrid cloud topology combining **Vercel** and **Microsoft Azure**:
 
-- **Edge Frontend**: Ready for Vercel Edge Network deployment with `vercel.json` edge rewrites for `/api/*` REST calls.
-- **Compute & Execution Tier**: Orchestrated via `docker-compose.prod.yml` to run Nginx, Gunicorn/Django API, clustered Hocuspocus realtime instances, and the Celery execution runner with host Docker daemon access.
-- **Persistence & Gateway**: Configured for managed PostgreSQL 16, Redis 7 message bus, and an Nginx reverse proxy with SSL termination.
-
-For step-by-step VM provisioning scripts, environment configuration, systemd services, and production deployment checklists, see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+- **Frontend (planned)**: Vercel Edge Network, serving the React SPA and proxying `/api/*` requests.
+- **Compute & Execution (existing infrastructure configuration)**: Azure Linux VM running Docker Compose for Nginx, Django, Hocuspocus, and the Celery execution runner.
+- **Persistence & Gateway (existing infrastructure configuration)**: Azure PostgreSQL, Redis, and Nginx reverse proxy. The currently configured domain is a legacy CodeSync domain; DevSpace deployment and domain migration are pending a separate audit.
 
 ---
-
 ## Project Structure
 
 <details>
 <summary><strong>Click to expand full repository structure</strong></summary>
 
 ```
-codesync/
+DevSpace/
 ├── .github/
 │   └── workflows/          # GitHub Actions CI matrix (API, Runner, Realtime, Web)
 ├── apps/
@@ -417,7 +405,8 @@ codesync/
 ## Author & License
 
 ### Author
-- **Zuhaib Tanveer** - [GitHub (@zuhaib9)](https://github.com/zuhaib9)
+- **GitHub**: [@zuhaib9](https://github.com/zuhaib9)
+- **Live Demo**: Deployment pending
 
 *Open to engineering discussions, feedback, and software engineering opportunities.*
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-CodeSync End-to-End Stack Smoke Test (make smoke)
+DevSpace End-to-End Stack Smoke Test (make smoke)
 Validates:
 1. System health endpoints (Django API, Postgres, Redis, Realtime Hocuspocus).
 2. Guest room creation via REST API.
@@ -231,7 +231,7 @@ def test_sandboxed_execution(slug: str) -> bool:
 
 def main():
     print(f"\n{BOLD}{BLUE}==============================================={RESET}")
-    print(f"{BOLD}{BLUE}       CodeSync Full-Stack Smoke Test          {RESET}")
+    print(f"{BOLD}{BLUE}       DevSpace Full-Stack Smoke Test          {RESET}")
     print(f"{BOLD}{BLUE}==============================================={RESET}\n")
 
     # Stage 1: Health

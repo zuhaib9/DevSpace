@@ -87,7 +87,7 @@ async function runConvergence() {
     const text1 = p1.document.getText("monaco");
     const text2 = p2.document.getText("monaco");
 
-    const payload = `print("CodeSync CRDT Smoke Test: ${Date.now()}")\n`;
+    const payload = `print("DevSpace CRDT Smoke Test: ${Date.now()}")\n`;
 
     const convergencePromise = new Promise((resolve, reject) => {
       const timer = setTimeout(() => {

@@ -1,4 +1,4 @@
-"""Gunicorn production configuration for CodeSync Django API."""
+"""Gunicorn production configuration for DevSpace Django API."""
 import multiprocessing
 import os
 

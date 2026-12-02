@@ -1,4 +1,4 @@
-# CodeSync: project brief
+# DevSpace: project brief
 
 ## Goal
 Build a production-quality, portfolio-grade web app where multiple users edit the

@@ -12,7 +12,7 @@ def reap_stale_containers(
     client: Optional[docker.DockerClient] = None,
 ) -> List[str]:
     """
-    Finds and forcibly removes any CodeSync sandbox containers that have
+    Finds and forcibly removes any DevSpace sandbox containers that have
     persisted past the maximum allowable lifetime (e.g. if a worker crashed).
     Returns list of removed container IDs.
     """
@@ -69,7 +69,7 @@ def reap_stale_containers(
 def run_reaper_daemon(interval_seconds: int = 15, max_age_seconds: int = 30):
     """Continuous daemon loop that sweeps for orphaned containers."""
     logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
-    logger.info("Starting CodeSync Stale Container Reaper Daemon (interval=%ds, max_age=%ds)", interval_seconds, max_age_seconds)
+    logger.info("Starting DevSpace Stale Container Reaper Daemon (interval=%ds, max_age=%ds)", interval_seconds, max_age_seconds)
     client = docker.from_env()
     while True:
         try:

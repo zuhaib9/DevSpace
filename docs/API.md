@@ -1,6 +1,6 @@
-# CodeSync: API Reference
+# DevSpace: API Reference
 
-This document maintains contracts for all REST endpoints, internal service endpoints, Redis pub/sub channels, and WebSocket message types across CodeSync.
+This document maintains contracts for all REST endpoints, internal service endpoints, Redis pub/sub channels, and WebSocket message types across DevSpace.
 
 ---
 
@@ -163,7 +163,7 @@ Queues a code execution job for the room.
 - **Request Body**:
 ```json
 {
-  "code": "print('hello from codesync')",
+  "code": "print('hello from devspace')",
   "language": "python"
 }
 ```
@@ -206,7 +206,7 @@ Base URL: `http://localhost:8000/internal/runs/<run_id>/`
   "status": "completed",
   "exit_code": 0,
   "duration_ms": 142,
-  "output": "hello from codesync\n"
+  "output": "hello from devspace\n"
 }
 ```
 - **Response**: `200 OK` (Updates DB record, truncates output at 64KB, and releases Redis room lock `room:<slug>:running_lock`).
