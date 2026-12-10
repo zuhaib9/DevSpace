@@ -1,4 +1,4 @@
-# CodeSync
+# DevSpace
 
 A real-time collaborative code editor with conflict-free Yjs CRDT synchronization and secure sandboxed execution of untrusted code inside isolated, resource-constrained container environments.
 
