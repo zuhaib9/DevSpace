@@ -40,7 +40,7 @@ def log_info(msg: str):
 
 
 def http_get(url: str, timeout: int = 5) -> tuple[int, dict | str]:
-    req = urllib.request.Request(url, headers={"User-Agent": "CodeSync-SmokeTester"})
+    req = urllib.request.Request(url, headers={"User-Agent": "DevSpace-SmokeTester"})
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             status = resp.status
@@ -66,7 +66,7 @@ def http_post(url: str, data: dict, timeout: int = 5) -> tuple[int, dict | str]:
         data=payload,
         headers={
             "Content-Type": "application/json",
-            "User-Agent": "CodeSync-SmokeTester",
+            "User-Agent": "DevSpace-SmokeTester",
         },
         method="POST",
     )
@@ -191,7 +191,7 @@ def test_realtime_convergence(slug: str) -> bool:
 
 def test_sandboxed_execution(slug: str) -> bool:
     log_info("Stage 4: Testing sandboxed code execution...")
-    secret_marker = f"CodeSync_Smoke_Token_{int(time.time())}"
+    secret_marker = f"DevSpace_Smoke_Token_{int(time.time())}"
     run_payload = {
         "language": "python",
         "code": f"import sys\nprint('{secret_marker}')\nsys.stdout.flush()\n",

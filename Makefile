@@ -20,16 +20,16 @@ smoke:
 setup:
 	@python -c "import shutil, os; shutil.copyfile('.env.example', '.env') if not os.path.exists('.env') else None"
 	@echo "Local .env verified."
-	docker build -t codesync-sandbox-python:latest docker/sandbox-python
-	docker build -t codesync-sandbox-javascript:latest docker/sandbox-javascript
-	docker build -t codesync-sandbox-cpp:latest docker/sandbox-cpp
+	docker build -t devspace-sandbox-python:latest docker/sandbox-python
+	docker build -t devspace-sandbox-javascript:latest docker/sandbox-javascript
+	docker build -t devspace-sandbox-cpp:latest docker/sandbox-cpp
 	@echo "Sandbox container images built successfully."
 
 ## Build all three language sandbox runtime images.
 build-sandboxes:
-	docker build -t codesync-sandbox-python:latest docker/sandbox-python
-	docker build -t codesync-sandbox-javascript:latest docker/sandbox-javascript
-	docker build -t codesync-sandbox-cpp:latest docker/sandbox-cpp
+	docker build -t devspace-sandbox-python:latest docker/sandbox-python
+	docker build -t devspace-sandbox-javascript:latest docker/sandbox-javascript
+	docker build -t devspace-sandbox-cpp:latest docker/sandbox-cpp
 
 # ---------------------------------------------------------------------------
 # Local development

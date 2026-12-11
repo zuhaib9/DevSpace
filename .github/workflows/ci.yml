@@ -1,4 +1,4 @@
-name: CodeSync CI
+name: DevSpace CI
 
 on:
   push:

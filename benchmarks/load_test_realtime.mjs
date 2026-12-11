@@ -1,5 +1,5 @@
 /**
- * CodeSync Realtime Multi-Room / Concurrent-Editor Load Testing Benchmark
+ * DevSpace Realtime Multi-Room / Concurrent-Editor Load Testing Benchmark
  * Simulates M rooms with N concurrent WebSocket editors per room syncing CRDT edits via clustered Hocuspocus.
  */
 import { createRequire } from "node:module";
@@ -80,7 +80,7 @@ async function runBenchmark() {
   }
 
   console.log(`====================================================`);
-  console.log(` CodeSync Realtime Load Test Benchmark`);
+  console.log(` DevSpace Realtime Load Test Benchmark`);
   console.log(` Cluster Endpoints:    ${serverUrls.join(", ")}`);
   console.log(` Concurrent Rooms (M): ${config.rooms}`);
   console.log(` Clients Per Room (N): ${config.clientsPerRoom}`);

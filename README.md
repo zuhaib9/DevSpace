@@ -99,7 +99,7 @@ flowchart TD
 1. When a user types in Monaco, `y-monaco` captures the event and mutates the local `Y.Text` CRDT structure.
 2. Yjs generates a compact binary diff (`UpdateV1`) and transmits it over WebSocket to the assigned Hocuspocus instance.
 3. The realtime server verifies the client's role. If the client is a viewer, the packet is discarded immediately. If the client has write access, the server applies the update to its in-memory `Y.Doc`.
-4. The server schedules a 3-second debounced snapshot save to PostgreSQL via Django's internal API (`PUT /internal/rooms/<slug>/snapshot/`) and publishes the update to Redis (`codesync:yjs:*`).
+4. The server schedules a 3-second debounced snapshot save to PostgreSQL via Django's internal API (`PUT /internal/rooms/<slug>/snapshot/`) and publishes the update to Redis (`devspace:yjs:*`).
 5. Peer Hocuspocus instances receive the pub/sub event and relay it to their connected clients, who apply it locally with guaranteed mathematical convergence.
 
 #### 2. Sandboxed Code Execution
@@ -216,13 +216,13 @@ OT architectures (e.g. Google Docs) rely on a central coordinator to establish a
 Collaborative typing produces a high frequency of tiny WebSocket frames (keystrokes and cursor coordinates up to 60 Hz). Node.js's asynchronous non-blocking event loop handles thousands of concurrent binary WebSocket connections with minimal per-socket memory (~10–20 KB) and native `ArrayBuffer` performance. Keeping the realtime tier completely stateless and separated from Django ensures that database queries, migrations, or heavy API transactions never block the editor's typing loop.
 
 ### 3. Horizontal Clustering via Redis Pub/Sub Backplane
-Rather than pinning rooms to specific server processes or relying on complex distributed consensus, DevSpace uses `@hocuspocus/extension-redis` to link independent Hocuspocus nodes. When an update is applied on Node A, it is published to `codesync:yjs:<roomSlug>` over Redis; Node B receives the message and immediately propagates it to its local clients. This architecture demonstrated a median cross-instance propagation latency of 29.03 ms across independent nodes in load testing.
+Rather than pinning rooms to specific server processes or relying on complex distributed consensus, DevSpace uses `@hocuspocus/extension-redis` to link independent Hocuspocus nodes. When an update is applied on Node A, it is published to `devspace:yjs:<roomSlug>` over Redis; Node B receives the message and immediately propagates it to its local clients. This architecture demonstrated a median cross-instance propagation latency of 29.03 ms across independent nodes in load testing.
 
 ### 4. Defense-in-Depth Server-Side Viewer Protection
 Client-side UI disabling (`readOnly: true` in Monaco) is cosmetic and easily bypassed by an attacker transmitting raw Yjs WebSocket update frames. DevSpace enforces viewer protection at two server-side layers: first during the connection handshake (`readOnly = true` attached to socket context), and second via binary message inspection (`beforeHandleMessage`) that discards incoming Yjs sync/update frames from viewers before they can touch the server's in-memory `Y.Doc`.
 
 ### 5. Execution Concurrency Mutex and Sandbox Reaper
-To prevent resource exhaustion from concurrent execution requests within the same room, the Django API acquires a Redis distributed lock (`room:<slug>:running_lock`, 15-second TTL) before dispatching a run to Celery, rejecting overlapping requests with `409 Conflict`. In addition, an independent reaper daemon (`apps/runner/runner/reaper.py`) continuously queries the host Docker daemon for containers with the `codesync: sandbox` label older than 30 seconds, automatically destroying any orphaned containers caused by worker crashes.
+To prevent resource exhaustion from concurrent execution requests within the same room, the Django API acquires a Redis distributed lock (`room:<slug>:running_lock`, 15-second TTL) before dispatching a run to Celery, rejecting overlapping requests with `409 Conflict`. In addition, an independent reaper daemon (`apps/runner/runner/reaper.py`) continuously queries the host Docker daemon for containers with the `devspace: sandbox` label older than 30 seconds, automatically destroying any orphaned containers caused by worker crashes.
 
 ---
 
@@ -271,7 +271,7 @@ cp .env.example .env     # or run: make setup
 make dev                 # or: docker compose --profile full up --build
 ```
 > [!TIP]
-> `make dev` automatically builds the language sandbox container images (`codesync-sandbox-python`, `codesync-sandbox-javascript`, `codesync-sandbox-cpp`) and coordinates service health checks on boot.
+> `make dev` automatically builds the language sandbox container images (`devspace-sandbox-python`, `devspace-sandbox-javascript`, `devspace-sandbox-cpp`) and coordinates service health checks on boot.
 
 Open [http://localhost:5173](http://localhost:5173) in your browser.
 

@@ -1,5 +1,5 @@
 """
-CodeSync Django API Concurrent Load Test Benchmark
+DevSpace Django API Concurrent Load Test Benchmark
 Measures API throughput (requests/sec) and response latency distribution (p50, p95, p99).
 """
 import argparse
@@ -28,7 +28,7 @@ def make_request(url, timeout=10.0):
     try:
         req = urllib.request.Request(
             url,
-            headers={"User-Agent": "CodeSync-LoadTest/1.0", "Accept": "application/json"},
+            headers={"User-Agent": "DevSpace-LoadTest/1.0", "Accept": "application/json"},
         )
         with urllib.request.urlopen(req, timeout=timeout) as response:
             status = response.status
@@ -45,7 +45,7 @@ def make_request(url, timeout=10.0):
 
 def run_benchmark(target_url, concurrency, total_requests):
     print("====================================================")
-    print(" CodeSync API Load Test Benchmark")
+    print(" DevSpace API Load Test Benchmark")
     print(f" Target URL:        {target_url}")
     print(f" Concurrency:       {concurrency} workers")
     print(f" Total Requests:    {total_requests}")
@@ -109,7 +109,7 @@ def run_benchmark(target_url, concurrency, total_requests):
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="CodeSync API Load Test")
+    parser = argparse.ArgumentParser(description="DevSpace API Load Test")
     parser.add_argument("--url", default="http://127.0.0.1:8000/health/")
     parser.add_argument("--concurrency", type=int, default=10)
     parser.add_argument("--requests", type=int, default=100)

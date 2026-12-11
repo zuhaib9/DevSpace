@@ -10,4 +10,4 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY runner/ ./runner/
 
-CMD ["celery", "-A", "runner.celery_app:app", "worker", "-Q", "runner", "--loglevel=info"]
+CMD ["sh", "-c", "python -m runner.validate_config && exec celery -A runner.celery_app:app worker -Q runner --loglevel=info"]

@@ -21,10 +21,7 @@ else:
 if "://localhost:" in INTERNAL_API_URL:
     INTERNAL_API_URL = INTERNAL_API_URL.replace("://localhost:", "://127.0.0.1:")
 
-INTERNAL_API_TOKEN = os.environ.get("INTERNAL_API_TOKEN", "codesync-internal-token-change-in-prod")
-
-if not INTERNAL_API_TOKEN or INTERNAL_API_TOKEN == "CHANGE_ME":
-    INTERNAL_API_TOKEN = "codesync-internal-token-change-in-prod"
+INTERNAL_API_TOKEN = os.environ.get("INTERNAL_API_TOKEN", "").strip()
 
 EXECUTION_TIMEOUT_SECONDS = int(os.environ.get("EXECUTION_TIMEOUT_SECONDS", "10"))
 MEMORY_LIMIT = os.environ.get("MEMORY_LIMIT", "128m")
@@ -35,7 +32,7 @@ MAX_OUTPUT_BYTES = int(os.environ.get("MAX_OUTPUT_BYTES", "65536"))  # 64KB
 
 # Docker images for supported languages
 SANDBOX_IMAGES = {
-    "python": os.environ.get("SANDBOX_IMAGE_PYTHON", "codesync-sandbox-python:latest"),
-    "javascript": os.environ.get("SANDBOX_IMAGE_JAVASCRIPT", "codesync-sandbox-javascript:latest"),
-    "cpp": os.environ.get("SANDBOX_IMAGE_CPP", "codesync-sandbox-cpp:latest"),
+    "python": os.environ.get("SANDBOX_IMAGE_PYTHON", "devspace-sandbox-python:latest"),
+    "javascript": os.environ.get("SANDBOX_IMAGE_JAVASCRIPT", "devspace-sandbox-javascript:latest"),
+    "cpp": os.environ.get("SANDBOX_IMAGE_CPP", "devspace-sandbox-cpp:latest"),
 }

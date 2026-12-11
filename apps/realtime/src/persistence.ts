@@ -5,8 +5,11 @@ const getInternalApiUrl = () => {
   return envUrl.replace("://localhost:", "://127.0.0.1:");
 };
 const getInternalToken = () => {
-  const token = process.env.INTERNAL_API_TOKEN || "codesync-internal-token-change-in-prod";
-  return token === "CHANGE_ME" ? "codesync-internal-token-change-in-prod" : token;
+  const token = process.env.INTERNAL_API_TOKEN;
+  if (!token) {
+    throw new Error("Internal API token is not configured");
+  }
+  return token;
 };
 const debounceMs = Number(process.env.SNAPSHOT_DEBOUNCE_MS || 3000);
 const maxBytes = Number(process.env.MAX_DOCUMENT_BYTES || 1048576);

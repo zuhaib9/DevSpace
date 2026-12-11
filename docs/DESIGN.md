@@ -79,7 +79,7 @@ The realtime service contains no database credentials and never connects directl
 To scale beyond a single Node.js process without partitioning rooms across specific servers:
 - **Hocuspocus Redis Extension (`@hocuspocus/extension-redis`)**:
   - Each Node.js Realtime instance runs an independent Hocuspocus server and attaches the Redis extension.
-  - When a client on Server A applies a Yjs update or sends an awareness update, the Redis extension publishes the binary update over Redis pub/sub to channel `codesync:yjs:<roomSlug>`.
+  - When a client on Server A applies a Yjs update or sends an awareness update, the Redis extension publishes the binary update over Redis pub/sub to channel `devspace:yjs:<roomSlug>`.
   - All other instances (Server B, Server C) subscribed to that room receive the update and apply it to their local in-memory `Y.Doc`, broadcasting it to their locally connected WebSocket clients.
   - **Empirically Measured Latency**: Cross-instance CRDT sync latency averages **29.03 ms** (p50) and **160.28 ms** (p95) across independent server instances, ensuring seamless collaboration across servers.
 - **Execution Output Broadcasting**:

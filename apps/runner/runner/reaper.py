@@ -29,7 +29,7 @@ def reap_stale_containers(
     try:
         containers = client.containers.list(
             all=True,
-            filters={"label": "codesync=sandbox"},
+            filters={"label": "devspace=sandbox"},
         )
     except DockerException as e:
         logger.error("Failed to list sandbox containers: %s", e)
@@ -47,7 +47,7 @@ def reap_stale_containers(
 
             # Fallback if label is missing: parse container name prefix
             if age is None:
-                if container.name.startswith("codesync-sb-"):
+                if container.name.startswith("devspace-sb-"):
                     age = max_age_seconds + 1
 
             if age is not None and age > max_age_seconds:

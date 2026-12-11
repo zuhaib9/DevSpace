@@ -23,9 +23,5 @@ app.conf.update(
     task_soft_time_limit=cfg.EXECUTION_TIMEOUT_SECONDS + 2,
 )
 
-
 # Explicitly import tasks after app initialization so they are always registered
 import runner.tasks  # noqa: F401, E402
-
-
-

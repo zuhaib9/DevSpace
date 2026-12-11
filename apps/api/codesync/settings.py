@@ -204,11 +204,21 @@ SIMPLE_JWT = {
     "SIGNING_KEY": SECRET_KEY,
     "AUTH_HEADER_TYPES": ("Bearer",),
 }
+# Service-to-service authentication & limits
+INTERNAL_API_TOKEN = os.environ.get("INTERNAL_API_TOKEN", "").strip()
 
-# Service-to-service auth & limits
-INTERNAL_API_TOKEN = os.environ.get("INTERNAL_API_TOKEN", "codesync-internal-token-change-in-prod")
-if not INTERNAL_API_TOKEN or INTERNAL_API_TOKEN == "CHANGE_ME":
-    INTERNAL_API_TOKEN = "codesync-internal-token-change-in-prod"
+if not DEBUG and (
+    len(INTERNAL_API_TOKEN) < 32
+    or INTERNAL_API_TOKEN in {
+        "CHANGE_ME",
+        "codesync-internal-token-change-in-prod",
+    }
+):
+    raise RuntimeError(
+        "INTERNAL_API_TOKEN must be configured with a secure value "
+        "of at least 32 characters in production."
+    )
+
 MAX_DOCUMENT_BYTES = int(os.environ.get("MAX_DOCUMENT_BYTES", "1048576"))
 
 # Celery and Redis configuration

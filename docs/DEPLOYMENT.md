@@ -6,7 +6,7 @@ This guide describes the planned production deployment of DevSpace using a hybri
 - **Database**: Targeting **Azure Database for PostgreSQL Flexible Server (Standard_B1ms)**. Confirm current pricing and subscription eligibility before provisioning.
 
 > [!NOTE]
-> The Azure resource names (`codesync-rg`, `codesync-pg`, `codesync-vm`), PostgreSQL database/user (`codesync`), VM directory (`/opt/codesync`), and sandbox image names (`codesync-sandbox-*`) below reflect the existing infrastructure configuration and are preserved pending a separate deployment and infrastructure audit.
+> The Azure resource names (`codesync-rg`, `codesync-pg`, `codesync-vm`), PostgreSQL database/user (`codesync`), VM directory (`/opt/codesync`), and sandbox image names (`devspace-sandbox-*`) below reflect the existing infrastructure configuration and are preserved pending a separate deployment and infrastructure audit.
 
 ---
 
@@ -125,9 +125,9 @@ Fill in the values:
 ### 3.4 Build Sandbox Execution Images
 ```bash
 cd /opt/codesync
-docker build -t codesync-sandbox-python:latest docker/sandbox-python/
-docker build -t codesync-sandbox-javascript:latest docker/sandbox-javascript/
-docker build -t codesync-sandbox-cpp:latest docker/sandbox-cpp/
+docker build -t devspace-sandbox-python:latest docker/sandbox-python/
+docker build -t devspace-sandbox-javascript:latest docker/sandbox-javascript/
+docker build -t devspace-sandbox-cpp:latest docker/sandbox-cpp/
 ```
 
 ### 3.5 Launch Services & Run Migrations

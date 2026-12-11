@@ -28,6 +28,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       REDIS_URL: redis://redis:6379/0
       INTERNAL_API_URL: http://api:8000
+      INTERNAL_API_TOKEN: ${INTERNAL_API_TOKEN:?INTERNAL_API_TOKEN must be set}
       DJANGO_CORS_ALLOWED_ORIGINS: ${DJANGO_CORS_ALLOWED_ORIGINS:-https://codesyncapp.duckdns.org}
       DJANGO_CSRF_TRUSTED_ORIGINS: ${DJANGO_CSRF_TRUSTED_ORIGINS:-https://codesyncapp.duckdns.org,https://*.vercel.app}
     depends_on: !override
@@ -40,9 +41,11 @@ services:
     restart: always
     volumes: !override []
     environment:
+      NODE_ENV: production
       PORT: 1234
       REDIS_URL: redis://redis:6379/0
       INTERNAL_API_URL: http://api:8000
+      INTERNAL_API_TOKEN: ${INTERNAL_API_TOKEN:?INTERNAL_API_TOKEN must be set}
     depends_on:
       redis:
         condition: service_healthy
@@ -53,13 +56,26 @@ services:
     restart: always
     volumes: !override []
     environment:
+      NODE_ENV: production
       PORT: 1234
       REDIS_URL: redis://redis:6379/0
       INTERNAL_API_URL: http://api:8000
+      INTERNAL_API_TOKEN: ${INTERNAL_API_TOKEN:?INTERNAL_API_TOKEN must be set}
     depends_on:
       redis:
         condition: service_healthy
 
+  sandbox-python:
+    profiles:
+      - prod
+
+  sandbox-javascript:
+    profiles:
+      - prod
+
+  sandbox-cpp:
+    profiles:
+      - prod
   runner:
     build: ./apps/runner
     profiles:
@@ -70,16 +86,16 @@ services:
       REDIS_URL: redis://redis:6379/0
       CELERY_BROKER_URL: redis://redis:6379/0
       INTERNAL_API_URL: http://api:8000
-      INTERNAL_API_TOKEN: ${INTERNAL_API_TOKEN}
+      INTERNAL_API_TOKEN: ${INTERNAL_API_TOKEN:?INTERNAL_API_TOKEN must be set}
       EXECUTION_TIMEOUT_SECONDS: ${EXECUTION_TIMEOUT_SECONDS:-10}
       MEMORY_LIMIT: ${MEMORY_LIMIT:-128m}
       MEMSWAP_LIMIT: ${MEMSWAP_LIMIT:-128m}
       NANO_CPUS: ${NANO_CPUS:-500000000}
       PIDS_LIMIT: ${PIDS_LIMIT:-64}
       MAX_OUTPUT_BYTES: ${MAX_OUTPUT_BYTES:-65536}
-      SANDBOX_IMAGE_PYTHON: ${SANDBOX_IMAGE_PYTHON:-codesync-sandbox-python:latest}
-      SANDBOX_IMAGE_JAVASCRIPT: ${SANDBOX_IMAGE_JAVASCRIPT:-codesync-sandbox-javascript:latest}
-      SANDBOX_IMAGE_CPP: ${SANDBOX_IMAGE_CPP:-codesync-sandbox-cpp:latest}
+      SANDBOX_IMAGE_PYTHON: ${SANDBOX_IMAGE_PYTHON:-devspace-sandbox-python:latest}
+      SANDBOX_IMAGE_JAVASCRIPT: ${SANDBOX_IMAGE_JAVASCRIPT:-devspace-sandbox-javascript:latest}
+      SANDBOX_IMAGE_CPP: ${SANDBOX_IMAGE_CPP:-devspace-sandbox-cpp:latest}
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
     depends_on:

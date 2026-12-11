@@ -30,9 +30,9 @@ export async function verifyRoomAccess(
   editorToken?: string
 ): Promise<AuthContext> {
   const internalApiUrl = getInternalApiUrl();
-  let internalToken = process.env.INTERNAL_API_TOKEN || "codesync-internal-token-change-in-prod";
-  if (internalToken === "CHANGE_ME") {
-    internalToken = "codesync-internal-token-change-in-prod";
+  const internalToken = process.env.INTERNAL_API_TOKEN;
+  if (!internalToken) {
+    throw new Error("Internal API token is not configured");
   }
 
   let userId: number | undefined;

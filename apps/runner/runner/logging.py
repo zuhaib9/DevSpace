@@ -13,7 +13,7 @@ class JSONFormatter(logging.Formatter):
             "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat(),
             "level": record.levelname,
             "logger": record.name,
-            "service": "codesync-runner",
+            "service": "devspace-runner",
             "message": record.getMessage(),
         }
 

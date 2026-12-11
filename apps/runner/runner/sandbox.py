@@ -129,7 +129,7 @@ class DockerSandboxExecutor:
         start_time = time.monotonic()
 
         try:
-            container_name = f"codesync-sb-{run_id[:8]}-{int(time.time() * 1000) % 1000000}"
+            container_name = f"devspace-sb-{run_id[:8]}-{int(time.time() * 1000) % 1000000}"
 
             container = self.client.containers.create(
                 image=image,
@@ -147,7 +147,7 @@ class DockerSandboxExecutor:
                 nano_cpus=cfg.NANO_CPUS,
                 pids_limit=cfg.PIDS_LIMIT,
                 labels={
-                    "codesync": "sandbox",
+                    "devspace": "sandbox",
                     "run_id": run_id,
                     "created_at": str(time.time()),
                 },

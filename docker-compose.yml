@@ -125,25 +125,25 @@ services:
 
   sandbox-python:
     build: ./docker/sandbox-python
-    image: codesync-sandbox-python:latest
+    image: devspace-sandbox-python:latest
     restart: "no"
-    entrypoint: ["echo", "codesync-sandbox-python ready"]
+    entrypoint: ["echo", "devspace-sandbox-python ready"]
     profiles:
       - full
 
   sandbox-javascript:
     build: ./docker/sandbox-javascript
-    image: codesync-sandbox-javascript:latest
+    image: devspace-sandbox-javascript:latest
     restart: "no"
-    entrypoint: ["echo", "codesync-sandbox-javascript ready"]
+    entrypoint: ["echo", "devspace-sandbox-javascript ready"]
     profiles:
       - full
 
   sandbox-cpp:
     build: ./docker/sandbox-cpp
-    image: codesync-sandbox-cpp:latest
+    image: devspace-sandbox-cpp:latest
     restart: "no"
-    entrypoint: ["echo", "codesync-sandbox-cpp ready"]
+    entrypoint: ["echo", "devspace-sandbox-cpp ready"]
     profiles:
       - full
 

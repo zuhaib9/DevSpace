@@ -13,6 +13,21 @@ dotenv.config({ path: path.resolve(process.cwd(), "../.env") });
 dotenv.config({ path: path.resolve(process.cwd(), ".env") });
 dotenv.config();
 
+const internalToken = process.env.INTERNAL_API_TOKEN?.trim();
+
+if (
+  process.env.NODE_ENV === "production" &&
+  (
+    !internalToken ||
+    internalToken.length < 32 ||
+    ["CHANGE_ME", "codesync-internal-token-change-in-prod"].includes(internalToken)
+  )
+) {
+  throw new Error(
+    "Realtime service cannot start: INTERNAL_API_TOKEN must be configured with a secure value of at least 32 characters."
+  );
+}
+
 const port = Number(process.env.REALTIME_PORT || 1234);
 
 const redisExt = createRedisExtension();
@@ -118,7 +133,7 @@ export const server = Server.configure({
       response.end(
         JSON.stringify({
           status: "healthy",
-          service: "codesync-realtime",
+          service: "devspace-realtime",
           port,
           documents_count: instance.documents.size,
           timestamp: new Date().toISOString(),

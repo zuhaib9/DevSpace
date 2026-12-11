@@ -56,7 +56,7 @@ These bullets are engineered for Senior / Full-Stack / Distributed Systems / SDE
 ### Q3: How does the system scale horizontally across multiple realtime servers when users in the same room connect to different WebSocket nodes?
 **Defensible Answer**:
 > "We use a pub/sub backplane architecture powered by `@hocuspocus/extension-redis`:
-> 1. When an editor types on Server A, Server A applies the update to its local in-memory `Y.Doc` and publishes the binary update chunk to Redis channel `codesync:yjs:<roomSlug>`.
+> 1. When an editor types on Server A, Server A applies the update to its local in-memory `Y.Doc` and publishes the binary update chunk to Redis channel `devspace:yjs:<roomSlug>`.
 > 2. Server B, which also holds an active connection for that room, receives the message via its Redis subscriber, applies the update to its local `Y.Doc`, and immediately broadcasts it to its locally connected WebSocket clients.
 > 3. In our empirical load benchmarks across 2 independent server nodes with 20 active editors across 5 rooms, the median cross-server propagation latency was **29.03ms** with a 95th percentile of **160.28ms**, well under the 200ms threshold for interactive perception.
 > 4. Nginx fronts the cluster with `ip_hash` balancing to preserve socket affinity during brief reconnections while allowing transparent failover if an instance crashes."

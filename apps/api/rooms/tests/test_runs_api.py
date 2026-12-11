@@ -164,7 +164,8 @@ def test_rate_limit_enforced_at_limit(mock_redis, mock_celery) -> None:
 
 
 @pytest.mark.django_db
-def test_internal_run_callback_updates_status_and_clears_lock(mock_redis) -> None:
+def test_internal_run_callback_updates_status_and_clears_lock(mock_redis, settings) -> None:
+    settings.INTERNAL_API_TOKEN = "test-only-internal-token-123456789"
     owner = User.objects.create_user(username="owner6", password="Password123!")
     room = Room.objects.create(name="Callback Room", owner=owner)
     run = Run.objects.create(
@@ -190,7 +191,7 @@ def test_internal_run_callback_updates_status_and_clears_lock(mock_redis) -> Non
         f"/internal/runs/{run.id}/",
         {"status": "completed", "exit_code": 0, "duration_ms": 120, "output": "Success\n"},
         format="json",
-        HTTP_X_INTERNAL_TOKEN="codesync-internal-token-change-in-prod",
+        HTTP_X_INTERNAL_TOKEN="test-only-internal-token-123456789",
     )
     assert res_auth.status_code == 200
     data = res_auth.json()

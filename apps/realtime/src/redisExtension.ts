@@ -13,13 +13,13 @@ export function createRedisExtension(): HocuspocusRedis | null {
     log("info", "Configuring Hocuspocus Redis extension for clustering", {
       host,
       port,
-      prefix: "codesync:yjs",
+      prefix: "devspace:yjs",
     });
 
     return new HocuspocusRedis({
       host,
       port,
-      prefix: "codesync:yjs",
+      prefix: "devspace:yjs",
       identifier: `realtime-${process.pid}-${Math.random().toString(36).substring(2, 7)}`,
     });
   } catch (err: any) {

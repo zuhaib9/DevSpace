@@ -4,7 +4,7 @@ export function log(level: LogLevel, message: string, meta: Record<string, any> 
   const entry = {
     timestamp: new Date().toISOString(),
     level: level.toUpperCase(),
-    service: "codesync-realtime",
+    service: "devspace-realtime",
     message,
     ...meta,
   };

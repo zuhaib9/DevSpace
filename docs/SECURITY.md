@@ -42,7 +42,7 @@ container = client.containers.create(
     memswap_limit="128m",                 # Zero swap allowance beyond 128MB
     nano_cpus=500_000_000,                # 0.5 CPU cores
     pids_limit=64,                        # Max 64 processes
-    labels={"codesync": "sandbox", "run_id": run_id, "created_at": str(time.time())}
+    labels={"devspace": "sandbox", "run_id": run_id, "created_at": str(time.time())}
 )
 ```
 

@@ -1,4 +1,5 @@
 import uuid
+import secrets
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.http import HttpResponse
@@ -12,29 +13,40 @@ from .models import Room, RoomMembership, RoomSnapshot, Run
 
 User = get_user_model()
 
-
 class HasInternalServiceToken(permissions.BasePermission):
     """
-    Validates that the incoming request has the secret service-to-service token.
-    Checks 'X-Internal-Token' header or 'Authorization: Bearer <token>'.
+    Validates the secret service-to-service token.
+
+    Supports:
+    - X-Internal-Token header
+    - Authorization: Bearer <token>
     """
 
     def has_permission(self, request: Request, view: APIView) -> bool:
-        expected_token = getattr(settings, "INTERNAL_API_TOKEN", "codesync-internal-token-change-in-prod")
-        if expected_token == "CHANGE_ME":
-            expected_token = "codesync-internal-token-change-in-prod"
+        expected_token = getattr(settings, "INTERNAL_API_TOKEN", None)
 
-        token = request.headers.get("X-Internal-Token")
-        if not token:
+        # Fail closed if the server has not been configured securely.
+        if (
+            not isinstance(expected_token, str)
+            or not expected_token.strip()
+            or expected_token in {
+                "CHANGE_ME",
+                "codesync-internal-token-change-in-prod",
+            }
+        ):
+            return False
+
+        supplied_token = request.headers.get("X-Internal-Token")
+
+        if not supplied_token:
             auth_header = request.headers.get("Authorization", "")
             if auth_header.startswith("Bearer "):
-                token = auth_header.split(" ", 1)[1]
+                supplied_token = auth_header[len("Bearer "):]
 
-        valid_tokens = {expected_token, "codesync-internal-token-change-in-prod", "CHANGE_ME"}
-        if not token or token not in valid_tokens:
-            raise AuthenticationFailed("Invalid or missing internal service token.")
+        if not supplied_token:
+            return False
 
-        return True
+        return secrets.compare_digest(supplied_token, expected_token)
 
 
 class InternalRoomRoleView(APIView):

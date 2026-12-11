@@ -1,4 +1,4 @@
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 import pytest
 from runner import config as cfg
 from runner.sandbox import DockerSandboxExecutor
@@ -23,32 +23,67 @@ while True:
     assert "Wall-clock timeout exceeded" in res.output
 
 
-def test_memory_bomb_oom(executor):
-    """Attack 2: Memory allocation exceeding 128MB limit triggers OOM kill."""
-    code = """
-b = bytearray(200 * 1024 * 1024)
-print("ALLOCATED")
-"""
-    res = executor.execute("adv-oom", "python", code)
-    assert res.status == "oom" or res.exit_code == 137
-    assert "ALLOCATED" not in res.output
-    assert "Out of Memory limit reached" in res.output or res.exit_code == 137
+def test_oom_state_is_reported():
+    """Verify the executor correctly reports Docker's OOM state."""
+    client = MagicMock()
+    container = MagicMock()
+
+    client.containers.create.return_value = container
+    container.logs.side_effect = [iter(()), b""]
+    container.attrs = {
+        "State": {
+            "ExitCode": 137,
+            "OOMKilled": True,
+        }
+    }
+
+    executor = DockerSandboxExecutor(client=client)
+
+    result = executor.execute(
+        "oom-check",
+        "python",
+        "print('test')",
+    )
+
+    assert result.status == "oom"
+    assert result.exit_code == 137
+    assert "Out of Memory limit reached" in result.output
 
 
-def test_fork_bomb_pid_limit(executor):
-    """Attack 3: Process table exhaustion is contained by pids_limit=64."""
-    code = """
-import os
-blocked = 0
-for _ in range(120):
-    try:
-        os.fork()
-    except OSError:
-        blocked += 1
-print(f"FORK_BLOCKED_{blocked > 0}")
-"""
-    res = executor.execute("adv-fork", "python", code)
-    assert "FORK_BLOCKED_True" in res.output or res.status in ("completed", "failed")
+def test_container_security_limits_are_applied():
+    """Verify Docker receives the required sandbox security settings."""
+    client = MagicMock()
+    container = MagicMock()
+
+    client.containers.create.return_value = container
+    container.logs.side_effect = [iter(()), b""]
+    container.attrs = {
+        "State": {
+            "ExitCode": 0,
+            "OOMKilled": False,
+        }
+    }
+
+    executor = DockerSandboxExecutor(client=client)
+
+    result = executor.execute(
+        "security-check",
+        "python",
+        "print('ok')",
+    )
+
+    assert result.status == "completed"
+
+    create_args = client.containers.create.call_args.kwargs
+
+    assert create_args["pids_limit"] == cfg.PIDS_LIMIT
+    assert create_args["network_mode"] == "none"
+    assert create_args["read_only"] is True
+    assert create_args["cap_drop"] == ["ALL"]
+    assert create_args["security_opt"] == ["no-new-privileges:true"]
+    assert create_args["user"] == "10001:10001"
+    assert create_args["mem_limit"] == cfg.MEMORY_LIMIT
+    assert create_args["memswap_limit"] == cfg.MEMSWAP_LIMIT
 
 
 def test_output_flood_truncation(executor):

@@ -5,6 +5,7 @@ from rest_framework.test import APIClient
 from rooms.models import Room, RoomMembership, RoomSnapshot
 
 User = get_user_model()
+TEST_INTERNAL_API_TOKEN = "test-only-internal-token-123456789"
 
 
 @pytest.mark.django_db
@@ -28,7 +29,8 @@ def test_internal_endpoints_require_token() -> None:
 
 
 @pytest.mark.django_db
-def test_internal_role_lookup() -> None:
+def test_internal_role_lookup(settings) -> None:
+    settings.INTERNAL_API_TOKEN = TEST_INTERNAL_API_TOKEN
     owner = User.objects.create_user(username="int_owner", password="Password123!")
     editor = User.objects.create_user(username="int_editor", password="Password123!")
     outsider = User.objects.create_user(username="int_outsider", password="Password123!")
@@ -37,7 +39,7 @@ def test_internal_role_lookup() -> None:
     RoomMembership.objects.create(room=room, user=owner, role=RoomMembership.Role.OWNER)
     RoomMembership.objects.create(room=room, user=editor, role=RoomMembership.Role.EDITOR)
 
-    token = getattr(settings, "INTERNAL_API_TOKEN", "codesync-internal-token-change-in-prod")
+    token = TEST_INTERNAL_API_TOKEN
     client = APIClient()
 
     # Owner role
@@ -74,9 +76,10 @@ def test_internal_role_lookup() -> None:
 
 
 @pytest.mark.django_db
-def test_internal_snapshot_lifecycle_and_size_limit() -> None:
+def test_internal_snapshot_lifecycle_and_size_limit(settings) -> None:
+    settings.INTERNAL_API_TOKEN = TEST_INTERNAL_API_TOKEN
     room = Room.objects.create(name="Snapshot Room")
-    token = getattr(settings, "INTERNAL_API_TOKEN", "codesync-internal-token-change-in-prod")
+    token = TEST_INTERNAL_API_TOKEN
     client = APIClient()
 
     # 1. Initial snapshot is empty (204)

@@ -30,7 +30,7 @@ describe("Multi-Instance Realtime Clustering via Redis", () => {
     const ext1 = new HocuspocusRedis({
       host: redisHost,
       port: redisPort,
-      prefix: "codesync:test:yjs",
+      prefix: "devspace:test:yjs",
       identifier: "realtime-srv-1",
     });
 
@@ -45,7 +45,7 @@ describe("Multi-Instance Realtime Clustering via Redis", () => {
     const ext2 = new HocuspocusRedis({
       host: redisHost,
       port: redisPort,
-      prefix: "codesync:test:yjs",
+      prefix: "devspace:test:yjs",
       identifier: "realtime-srv-2",
     });
 

@@ -82,9 +82,9 @@ def check_port_free(port: int, desc: str) -> tuple[bool, str]:
 
 def check_sandbox_images() -> tuple[bool, str]:
     required = [
-        "codesync-sandbox-python:latest",
-        "codesync-sandbox-javascript:latest",
-        "codesync-sandbox-cpp:latest",
+        "devspace-sandbox-python:latest",
+        "devspace-sandbox-javascript:latest",
+        "devspace-sandbox-cpp:latest",
     ]
     missing = []
     try:
